@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SYNAPSE — Ежедневный протокол</title>
+<meta name="description" content="Ежедневный протокол — ежедневные вводные для отыгрыша: бытовые ситуации, происшествия и мелочи из жизни Центра, сентинелов и гидов. Без цели и правильного исхода.">
+<style>
+:root{
+  --bg:#100304;--red-deep:#1f0507;--red-dark:#52100f;--red:#8a1418;--red-bright:#e02a2f;--red-hot:#ff5a4a;
+  --yellow:#ffd34a;--text:#fbeae6;--muted:#d49d97;--line:rgba(224,42,47,.65);--line-soft:rgba(224,42,47,.32);
+  --mono:"Consolas","Lucida Console","Courier New",ui-monospace,monospace;
+  --scan:repeating-linear-gradient(0deg,rgba(255,110,90,.16) 0 1px,transparent 1px 4px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;
+  padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  color:var(--text);font-family:var(--mono);
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%,rgba(138,20,24,.26),transparent 70%),
+    repeating-linear-gradient(0deg,transparent 0 47px,rgba(224,42,47,.07) 48px),
+    repeating-linear-gradient(90deg,transparent 0 47px,rgba(224,42,47,.07) 48px),
+    var(--bg);
+}
+.wrap{width:min(100%,1040px);margin:0 auto}
+
+/* вкладка-файл */
+.tab{
+  position:relative;z-index:2;display:inline-block;max-width:100%;
+  padding:14px 70px 14px 28px;color:#fff;
+  font-size:clamp(16px,3vw,30px);font-weight:700;letter-spacing:-.5px;line-height:1.15;overflow-wrap:anywhere;
+  background:linear-gradient(180deg,#b01d22,#5a0e11);
+  border:1px solid var(--red-bright);border-bottom:0;
+  clip-path:polygon(0 0,calc(100% - 38px) 0,100% 38px,100% 100%,0 100%);
+  text-shadow:2px 0 rgba(255,60,60,.55),-2px 0 rgba(255,150,0,.25);
+}
+
+/* панель */
+.sheet{
+  position:relative;margin-top:-1px;padding:34px 34px 24px;overflow:hidden;
+  border:1px solid var(--red-bright);
+  background:
+    radial-gradient(circle at 2px 2px,rgba(224,42,47,.35) 1px,transparent 1.5px) 0 0/9px 9px,
+    linear-gradient(180deg,#52100f 0%,#2a080a 38%,#100304 100%);
+  background-size:9px 9px,auto;background-repeat:repeat,no-repeat;
+  box-shadow:0 0 50px rgba(190,30,30,.28),inset 0 0 90px rgba(0,0,0,.55);
+}
+.sheet::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent 20%,rgba(0,0,0,.55)),
+    radial-gradient(ellipse 50% 35% at 70% 55%,rgba(255,90,70,.10),transparent 70%);
+}
+.squares{position:absolute;top:14px;right:18px;display:flex;gap:6px}
+.squares i{width:12px;height:12px;border:1.5px solid var(--red-hot)}
+.squares i:nth-child(2){background:var(--red-hot)}
+.content{position:relative;z-index:1}
+
+/* блок с красной планкой */
+.block{
+  position:relative;padding:14px 20px 15px 24px;
+  background:linear-gradient(90deg,rgba(138,20,24,.55),rgba(60,10,12,.45) 70%,rgba(40,6,8,.35));
+  border-left:6px solid var(--red-bright);
+  transition:background .25s,border-color .25s;
+}
+.hl-y{color:var(--yellow);font-style:italic}
+h1{
+  margin:0 0 10px;font-size:clamp(21px,3.6vw,34px);font-weight:700;line-height:1.2;letter-spacing:-.5px;
+  text-shadow:2px 0 rgba(255,60,60,.4),-1px 0 rgba(255,150,0,.2);
+}
+.subtitle{margin:0;font-size:clamp(15px,2.2vw,20px)}
+header{margin-bottom:28px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:26px;align-items:start}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px}
+.section-head h2{margin:0;font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.section-head span{color:var(--muted);font-size:12px;letter-spacing:1px}
+
+.back{
+  display:inline-block;margin:0 0 14px;padding:6px 12px;
+  color:var(--yellow);text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.5px;
+  border:1px solid var(--line);background:rgba(60,10,12,.45);transition:background .2s,color .2s;
+}
+.back:hover,.back:focus-visible{background:var(--yellow);color:#1f0507;outline:none}
+
+/* правая панель */
+.side{position:sticky;top:18px;display:flex;flex-direction:column;gap:12px}
+.card{
+  position:relative;aspect-ratio:1/1.05;display:grid;place-items:center;overflow:hidden;
+  border:1px solid var(--red-bright);
+  background:linear-gradient(180deg,rgba(120,8,8,.55),rgba(30,2,2,.85));
+}
+.card::before{content:"";position:absolute;top:0;left:0;z-index:2;border-top:18px solid var(--red-hot);border-right:18px solid transparent}
+.card::after{content:"";position:absolute;inset:0;z-index:2;background:var(--scan);pointer-events:none}
+.card img,.card svg{position:relative;max-width:82%;max-height:82%;object-fit:contain;filter:drop-shadow(0 0 12px rgba(255,30,30,.5))}
+.card svg{width:70%;height:70%}
+.cap{
+  position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:space-between;gap:8px;
+  padding:2px 8px;background:var(--red-bright);color:#fff;font-size:13px;font-weight:700;
+}
+.side h3{margin:0;color:var(--yellow);font-size:26px;font-style:italic;font-weight:700;text-shadow:2px 0 rgba(255,60,60,.5),-1.5px 0 rgba(255,150,0,.25)}
+.side .block{font-size:13.5px;line-height:1.55}
+.status{padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;letter-spacing:.5px}
+.status i{display:inline-block;width:8px;height:8px;margin-right:8px;background:var(--yellow);box-shadow:0 0 8px var(--yellow);animation:blink 1.6s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.25}}
+
+.footer{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-top:30px;color:var(--muted);font-size:11px;letter-spacing:1px}
+.wordmark{text-align:right;font-weight:700;font-size:22px;line-height:1;letter-spacing:3px}
+.wordmark span{display:block;color:transparent;-webkit-text-stroke:1.5px var(--red-hot)}
+
+/* DAILY PROTOCOL */
+.clock{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);background:rgba(0,0,0,.3);font-size:12px;color:var(--muted);letter-spacing:.5px}
+.clock b{color:var(--yellow);font-size:22px;letter-spacing:2px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.tile{position:relative;overflow:hidden;font:inherit;color:var(--text);cursor:pointer;text-align:left;padding:14px 12px 34px;min-height:112px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(120,8,8,.5),rgba(30,2,2,.85));transition:border-color .2s,box-shadow .2s}
+.tile::after{content:"";position:absolute;inset:0;background:var(--scan);pointer-events:none}
+.tile svg{width:34px;height:34px;stroke:var(--red-hot);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,60,60,.5))}
+.tile .cap{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:3px 8px;background:var(--red-bright);color:#fff;font-size:12px;font-weight:700;letter-spacing:.5px;display:flex;justify-content:space-between;gap:6px}
+.tile .cap span:last-child{opacity:.75}
+.tile:hover,.tile:focus-visible{border-color:var(--yellow);outline:none;box-shadow:0 0 18px rgba(255,211,74,.18)}
+.tile[aria-pressed="true"]{border-color:var(--yellow);box-shadow:0 0 22px rgba(255,211,74,.28)}
+.tile[aria-pressed="true"] svg{stroke:var(--yellow)}
+.tile[aria-pressed="true"] .cap{background:var(--yellow);color:#1f0507}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;align-items:center;font-size:12px;color:var(--muted);letter-spacing:1px}
+.chip{font:inherit;font-weight:700;font-size:12px;letter-spacing:.5px;cursor:pointer;color:var(--text);padding:6px 12px;border:1px solid var(--line);background:rgba(60,10,12,.45);min-height:34px}
+.chip:hover,.chip:focus-visible{border-color:var(--yellow);outline:none}
+.chip[aria-pressed="true"]{background:var(--yellow);color:#1f0507;border-color:var(--yellow)}
+.list{display:grid;gap:14px}
+.dcard{width:100%;font:inherit;color:var(--text);text-align:left;cursor:pointer;display:grid;gap:8px;border-top:0;border-right:0;border-bottom:0}
+.dcard:hover,.dcard:focus-visible{border-left-color:var(--yellow);outline:none;background:linear-gradient(90deg,rgba(138,20,24,.7),rgba(60,10,12,.5) 70%,rgba(40,6,8,.4))}
+.dcard[data-t="SCENARIO"]{border-left-color:var(--yellow)}
+.dcard[data-t="INCIDENT"]{border-left-style:double;border-left-width:8px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px;letter-spacing:1px;color:var(--muted)}
+.top .id{color:var(--yellow);font-weight:700}
+.dcard h3{margin:0;font-size:20px;line-height:1.25}
+.dcard p{margin:0;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted)}
+.meta b{color:var(--text)}
+.go{justify-self:end;color:var(--yellow);font-size:12px;font-weight:700;letter-spacing:1px}
+.ty{padding:2px 8px;font-size:11px;font-weight:700;letter-spacing:.5px;color:#fff;background:var(--red-bright)}
+.ty[data-t="SCENARIO"]{background:var(--yellow);color:#1f0507}
+.ty[data-t="INCIDENT"]{background:transparent;color:var(--red-hot);box-shadow:inset 0 0 0 1px var(--red-hot)}
+.seen{color:var(--muted)}
+.seen.on{color:var(--yellow)}
+.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line)}
+
+/* досье */
+.ov{position:fixed;inset:0;z-index:50;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));background:rgba(8,2,3,.88)}
+.ov.on{display:flex}
+.dlg{position:relative;width:min(100%,760px);margin:auto;border:1px solid var(--red-bright);background:linear-gradient(180deg,#52100f 0%,#2a080a 40%,#100304);box-shadow:0 0 50px rgba(190,30,30,.3);padding:22px 22px 18px;animation:open .22s ease-out}
+.dlg[data-t="SCENARIO"]{border-color:var(--yellow)}
+@keyframes open{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.x{position:absolute;top:10px;right:10px;font:inherit;font-weight:700;cursor:pointer;color:var(--yellow);padding:4px 10px;min-width:36px;min-height:32px;border:1px solid var(--line);background:rgba(60,10,12,.6)}
+.x:hover,.x:focus-visible{background:var(--yellow);color:#1f0507;outline:none}
+.dlg h2{margin:10px 40px 14px 0;font-size:clamp(20px,4vw,28px);line-height:1.2}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.grid3 div{padding:8px 10px;border:1px solid var(--line-soft);background:rgba(40,6,8,.45);font-size:13px;overflow-wrap:anywhere}
+.grid3 small{display:block;color:var(--muted);font-size:10.5px;letter-spacing:1px;margin-bottom:2px}
+.label{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 8px;color:var(--yellow);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.label em{color:var(--muted);font-style:normal;font-size:11px;white-space:nowrap}
+.block.warn{border-left-color:var(--yellow);background:linear-gradient(90deg,rgba(110,60,8,.5),rgba(60,10,12,.45) 70%,rgba(40,6,8,.35))}
+.dlg .block{margin-bottom:10px}
+.dlg .block p{margin:0;font-size:15px;line-height:1.65}
+.dlg .block ul{margin:0;padding-left:20px;display:grid;gap:5px;font-size:15px;line-height:1.55}
+.dlg li::marker{color:var(--yellow)}
+details{margin-bottom:10px;border:1px solid var(--line-soft);background:rgba(0,0,0,.25)}
+summary{cursor:pointer;padding:9px 12px;color:var(--yellow);font-size:13px;font-weight:700;letter-spacing:.5px}
+summary:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
+details p{margin:0;padding:0 12px 10px;font-size:14.5px;line-height:1.6}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.act{font:inherit;font-weight:700;font-size:12px;letter-spacing:.5px;cursor:pointer;color:var(--yellow);padding:8px 14px;min-height:38px;border:1px solid var(--line);background:rgba(60,10,12,.6)}
+.act:hover,.act:focus-visible{background:var(--yellow);color:#1f0507;outline:none}
+.note{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);color:var(--muted);font-size:12.5px;line-height:1.55}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static;order:-1;display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 14px;align-items:end}
+  .side .card{grid-row:1/span 3;aspect-ratio:1/1.1}
+  .side .block,.side .status{display:none}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  body{padding:8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  .tab{padding:10px 52px 10px 14px;font-size:15px;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%)}
+  .sheet{padding:20px 12px 18px}
+  .squares{top:8px;right:10px}.squares i{width:9px;height:9px}
+  header{margin-bottom:20px}
+  .layout{gap:20px}
+  .side{grid-template-columns:104px minmax(0,1fr)}
+  .side h3{font-size:21px}
+  .cap{font-size:10px;padding:1px 5px}
+  .section-head h2{font-size:18px}
+  .section-head span{font-size:10.5px}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tile{min-height:76px;padding:10px 8px 26px}
+  .tile svg{width:26px;height:26px}
+  .tile .cap{font-size:10px;padding:2px 6px}
+  .tile .cap span:last-child{display:none}
+  .chip{padding:6px 10px}
+  .grid3{grid-template-columns:1fr}
+  .dlg{padding:18px 14px 14px}
+  .dcard{padding:12px 12px 13px 14px;border-left-width:4px}
+  .dcard h3{font-size:18px}
+  .clock b{font-size:18px}
+  .footer{flex-direction:column;align-items:flex-start}
+  .wordmark{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tab">SYNAPSE_12_DAILY_PROTOCOL</div>
+  <main class="sheet">
+    <div class="squares" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="content">
+      <header class="block">
+        <h1>Ежедневный протокол</h1>
+        <p class="subtitle"><span class="hl-y">Внутренняя база вводных и мелких происшествий Центра</span></p>
+      </header>
+
+      <div class="layout">
+        <div>
+          <div class="section-head"><h2>Вводные дня</h2><span id="fileDate">FILE / ----</span></div>
+          <a class="back" href="training.html">← Тренировочный плац</a>
+          <div class="tiles" id="tiles"></div>
+          <div class="chips" id="chips"></div>
+          <div class="list" id="list" aria-live="polite"></div>
+        </div>
+
+        <aside class="side">
+          <div class="card">
+            <!-- Здесь можно вернуть свою картинку: <img src="..." alt=""> -->
+            <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <g stroke="#ff5a4a" stroke-width="2.2">
+                <path d="M60 18 72 44 60 60 48 44Z"/><path d="M60 102 48 76 60 60 72 76Z"/>
+                <path d="M18 60 44 48 60 60 44 72Z"/><path d="M102 60 76 72 60 60 76 48Z"/>
+              </g>
+              <g stroke="#fbeae6" stroke-width="1.6"><circle cx="60" cy="60" r="7"/><path d="M60 26v8M60 86v8M26 60h8M86 60h8"/></g>
+              <g stroke="#3fd46b" stroke-width="1.8"><path d="M76 48h14l8-8M90 48v14l8 8M44 72H30l-8 8M30 72V58l-8-8"/></g>
+              <g fill="#3fd46b"><circle cx="98" cy="40" r="3"/><circle cx="98" cy="70" r="3"/><circle cx="22" cy="80" r="3"/><circle cx="22" cy="50" r="3"/></g>
+            </svg>
+            <div class="cap"><span>DAILY</span><span>SYNAPSE</span></div>
+          </div>
+          <h3>Ежедневный протокол</h3>
+          <div class="block">Каждый день — шесть свежих вводных: бытовые нелепости, мелкие ЧП и рабочие будни Центра. Ни цели, ни правильного исхода — только ситуация, с которой удобно начать отыгрыш. Вводные одни и те же для всех до 00:00 по вашему времени.</div>
+          <div class="clock">ОБНОВЛЕНИЕ ЧЕРЕЗ<b id="clock">--:--:--</b></div>
+          <div class="status"><i></i>SECTION / DAILY PROTOCOL</div>
+        </aside>
+      </div>
+
+      <footer class="footer">
+        <span>SYNAPSE // INTERNAL NETWORK // DAILY PROTOCOL</span>
+        <div class="wordmark">SYNAPSE<span>SYSTEM</span></div>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<div class="ov" id="ov">
+  <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"></div>
+</div>
+
+<script>
+{
+/* ===== Локации (раздел «Локации») ===== */
+const LOC={
+  sbr:['Сумеру','Центр синхро-биологических исследований (SBR)'],bim:['Сумеру','Центральная больница «Бимарстан»'],
+  daena:['Сумеру','Дом Даэны'],acs:['Сумеру','Академия Сумеру'],dorm:['Сумеру','Общежития сотрудников SBR'],ormos:['Сумеру','Порт Ормос'],
+  mac:['Мондштадт','Военная академия Мондштадта'],ruin:['Мондштадт','Разрушенный город'],goethe:['Мондштадт','Отель «Гёте»'],
+  angel:['Мондштадт','Ночной бар «Доля ангелов»'],cat:['Мондштадт','Кафе «Кошачий хвост»'],dawn:['Мондштадт','Винокурня «Рассвет»'],
+  biz:['Ли Юэ','Деловой квартал'],feiyun:['Ли Юэ','Торговая площадь Фэйюнь'],wangshu:['Ли Юэ','Постоялый двор «Ваншу»'],
+  reed:['Ли Юэ','Парк «Тростниковые острова»'],qingce:['Ли Юэ','Деревня Цинцэ'],tiger:['Ли Юэ','Гора Тигра'],
+  tatara:['Инадзума','Контрольно-пропускной пункт «Татара»'],tatsuna:['Инадзума','Татарасуна'],watatsumi:['Инадзума','Санаторий Ватацуми'],
+  inacity:['Инадзума','Город Инадзума'],ritou:['Инадзума','Район Рито'],chinju:['Инадзума','Лес Тиндзю'],sango:['Инадзума','Деревня Сангономия'],
+  vasari:['Фонтейн','Пассаж Вазари'],opera:['Фонтейн','Оперный театр «Эпиклез»'],lespor:['Фонтейн','Улица Чемин-де-Леспор'],
+  romarine:['Фонтейн','Порт Ромарин'],fleuve:['Фонтейн','Флев Сандр']
+};
+
+/* ===== Категории ===== */
+const CATS=[
+  {k:'RSCH',n:'RESEARCH',ico:'<path d="M14 4h6M15 4v8L8 26a2 2 0 0 0 2 3h14a2 2 0 0 0 2-3l-7-14V4"/><path d="M11 20h12"/><circle cx="15" cy="24" r="1"/><circle cx="20" cy="22.5" r="1"/>'},
+  {k:'TRNG',n:'TRAINING',ico:'<circle cx="17" cy="17" r="12"/><circle cx="17" cy="17" r="7"/><circle cx="17" cy="17" r="2"/><path d="M17 2v5M17 27v5M2 17h5M27 17h5"/>'},
+  {k:'INCD',n:'INCIDENT',ico:'<path d="M17 4 31 29H3Z"/><path d="M17 13v7"/><circle cx="17" cy="24.5" r=".6"/>'},
+  {k:'MEDC',n:'MEDICAL',ico:'<rect x="4" y="4" width="26" height="26" rx="2"/><path d="M17 10v14M10 17h14"/>'},
+  {k:'LIFE',n:'DAILY LIFE',ico:'<path d="M6 12h18v9a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7Z"/><path d="M24 14h3a3 3 0 0 1 0 7h-3"/><path d="M11 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5M21 4c-1 2 1 3 0 5"/>'},
+  {k:'FLD',n:'FIELDWORK',ico:'<path d="M17 31s-10-9-10-17a10 10 0 0 1 20 0c0 8-10 17-10 17Z"/><circle cx="17" cy="14" r="3.5"/>'}
+];
+const ALL_ICO='<rect x="4" y="4" width="11" height="11"/><rect x="19" y="4" width="11" height="11"/><rect x="4" y="19" width="11" height="11"/><rect x="19" y="19" width="11" height="11"/>';
+const FMT={TASK:'Поручение',SCENARIO:'Ситуация',INCIDENT:'Происшествие'};
+
+/* ===== Вводные =====
+   [заголовок, коротко, формат, локации, ситуация, [направления]] */
+const P={
+RSCH:[
+ ['Контрольный кактус','Образец, который не должен был меняться, изменился.','SCENARIO',['sbr'],
+  'В лаборатории синхронизации на подоконнике стоит кактус. Официально он — «контрольный образец без контакта с Нью-био», неофициально его зовут Геннадий. Сегодня во время замера Геннадий зацвёл. Ярко-красным. Датчик рядом показывает что-то странное, а может, просто барахлит.',
+  ['Кто первым это заметил и кому решился сказать?','Записать в журнал как есть или сделать вид, что так и было?','Кто из присутствующих подозрительно доволен?']],
+ ['Анкета на 400 вопросов','Новая форма самочувствия от отдела сопровождения.','TASK',['sbr','dorm'],
+  'Исследовательское сопровождение прислало обновлённую анкету самочувствия. В ней 400 вопросов, сдать нужно до конца дня. Вопрос 217: «Опишите цвет вашей энергии в виде блюда». Вопрос 218: «Почему?».',
+  ['Заполнять честно, наугад или списать у соседа?','Какой ответ на вопрос 217 станет легендой отдела?','Кто вообще составлял эту анкету?']],
+ ['Держитесь за руки ради науки','Лаборанту нужны двое добровольцев на десять минут.','TASK',['sbr'],
+  'Младший лаборант калибрует новый датчик гайдинга и ловит первых попавшихся в коридоре: «Пожалуйста, просто подержитесь за руки десять минут, это для науки». Датчик пищит без остановки. Лаборант говорит, что так и должно быть, но выглядит неуверенно.',
+  ['Как реагируют те, кого выбрали?','О чём говорить, когда десять минут держишься за руку почти незнакомого человека?','Что лаборант запишет в итоговый протокол?']],
+ ['Мышь в бегах','Из вивария сбежала лабораторная мышь.','INCIDENT',['sbr','daena'],
+  'Из вивария сбежала лабораторная мышь по кличке Профессор. Она обычная. Скорее всего. В журнале про неё стоит пометка «наблюдение продолжается», но никто не помнит, что именно наблюдали. Последний раз Профессора видели у вентиляции.',
+  ['Кто вызвался ловить и кто визжит громче всех?','Использовать способности ради мыши — это нормально?','Где в итоге найдётся Профессор и чем он будет занят?']],
+ ['Семинар без слайдов','Ноутбук докладчика решил обновиться.','SCENARIO',['sbr','acs'],
+  'Еженедельный научный семинар. У докладчика ноутбук внезапно начал обновление: «Осталось 47 минут». Зал полон, начальство в первом ряду, кофе-брейк не предусмотрен. Модератор смотрит прямо на вас.',
+  ['Кто спасает ситуацию и как?','Импровизированный доклад, викторина или вопросы из зала?','Что начальство скажет после?']],
+ ['Инструкция на фонтейнском','Привезли новый прибор. Инструкция — нет.','TASK',['sbr','ormos'],
+  'В отдел доставили новый резонансный анализатор. Красивый, блестящий, с двадцатью кнопками. Инструкция прилагается — на фонтейнском и с картинками, на которых человечек выглядит очень испуганным. Пробный запуск записан в план на сегодня.',
+  ['Кто делает вид, что понимает фонтейнский?','Какую кнопку нажмут первой?','Звонить поставщику или разбираться самим?']],
+ ['Чей это журнал?','В архиве нашёлся старый лабораторный журнал с рисунками.','SCENARIO',['daena','sbr'],
+  'Разбирая архив, вы находите потрёпанный лабораторный журнал без подписи. Записи сухие и скучные, зато на полях — десятки забавных рисунков: сотрудники Центра в виде котов, а один подозрительно похож на вашего нынешнего начальника.',
+  ['Вернуть в архив, показать коллегам или оставить себе?','Кто мог это нарисовать?','Как начальник отреагирует, если увидит?']],
+ ['Датчик любит кота','Детектор Нью-био срабатывает на кота.','SCENARIO',['sbr','dorm'],
+  'Детектор активности Нью-био в коридоре стабильно срабатывает каждый раз, когда мимо проходит кот завхоза. Трижды объявляли проверку, трижды приходил только кот. Отдел обсуждает два варианта: прибор сломан или кот особенный.',
+  ['Кто готов провести «официальный тест» кота?','Как отреагирует завхоз?','Нужно ли вносить кота в реестр?']],
+ ['Имя для прототипа','Отдел выбирает название новому браслету-стабилизатору.','TASK',['sbr'],
+  'Прототип браслета, который помогает сентинелу держать энергию между сессиями гайдинга, готов к испытаниям, но у него нет имени. На доске уже висят варианты: «Стабилон», «Гайдик», «Браслет-3 (финальный)», «Браслет-3 (финальный) (2)». Голосование сегодня.',
+  ['Какое название предложите вы?','Кто устроит предвыборную кампанию?','Что победит и почему все об этом пожалеют?']],
+ ['Замер под музыку','Сентинелу предлагают пройти замер под любимую песню.','SCENARIO',['sbr'],
+  'Новая методика: стабильность энергии сентинела измеряют, пока он слушает выбранную музыку. Исследователь просит назвать любимую песню и включает её на весь кабинет. Дверь открыта. Мимо ходят люди.',
+  ['Какую песню выбрали и не стыдно ли?','Подпевать запрещено?','Кто останавливается у двери послушать?']],
+ ['Списанный стул','Любимый стул отдела списали.','SCENARIO',['sbr','acs'],
+  'По итогам инвентаризации старое кресло из комнаты отдыха признано «непригодным к эксплуатации» и подлежит списанию. Это то самое кресло, на котором спали, отдыхали после гайдинга и прятали печенье. Грузчики придут после обеда.',
+  ['Кто организует спасение кресла?','Можно ли оформить его как «исследовательское оборудование»?','Где кресло окажется в итоге?']],
+ ['Свободный пропуск в архив','Выдали доступ, но не сказали зачем.','TASK',['daena'],
+  'Вам выдали временный пропуск в закрытую секцию Дома Даэны «для работы с материалами». Какими — не уточнили, руководитель на совещании до вечера. Секция огромная и тихая, и в ней пахнет старой бумагой.',
+  ['Искать задание или просто погулять между стеллажами?','Кого ещё вы встретите в закрытой секции?','Что интересного попадётся на глаза?']]
+],
+TRNG:[
+ ['Инструктора нет','Тренировка началась, а тренера всё нет.','SCENARIO',['mac'],
+  'Утренняя тренировка. Группа построилась, разминка закончена, а инструктора нет уже двадцать минут. На доске написано только «Отработка взаимодействия» и нарисована непонятная схема со стрелками.',
+  ['Кто берёт на себя роль командира?','Тренироваться всерьёз или устроить что-то своё?','Что будет, когда инструктор всё же придёт?']],
+ ['Пара по жребию','Спарринг-партнёра выбирает шляпа.','SCENARIO',['mac','sbr'],
+  'Сегодня пары для спарринга тянут по жребию. Вам достался тот, с кем вы обычно стараетесь не пересекаться — или, наоборот, тот, на кого давно хотелось посмотреть поближе. Инструктор не меняет пары «из принципа».',
+  ['Как начинается первый раунд?','Говорить во время спарринга или молчать?','Что вы узнаете друг о друге?']],
+ ['Утки в симуляторе','Тренажёр Врат вместо монстров генерирует гигантских уток.','INCIDENT',['mac','sbr'],
+  'Симулятор прорыва Врат после обновления выдаёт вместо субъектов гигантских голографических уток. Утки крякают, атакуют строем и, судя по счётчику, засчитываются как настоящие цели. Техник ушёл на обед.',
+  ['Проходить тренировку дальше или ждать техника?','Кто снимает происходящее на телефон?','Какие очки получит группа?']],
+ ['Марш-бросок под ливнем','Пробежка по грязи, и кто-то потерял кроссовок.','SCENARIO',['mac','tiger'],
+  'Марш-бросок в проливной дождь. На половине маршрута кто-то из группы оставляет кроссовок в грязевой яме — тот просто остался там, а нога вышла. До финиша ещё три километра, сзади поджимает время.',
+  ['Помогать доставать или бежать дальше?','Кто отдаст свою запасную обувь?','Какой вид будет у группы на финише?']],
+ ['Зачёт по регламенту','Устный экзамен по внутренним правилам.','TASK',['mac'],
+  'Устный зачёт по регламентам. Экзаменатор, похоже, решил спрашивать только самые нелепые пункты: про допустимую длину шарфа, правила использования общего чайника и запрет на «декоративное применение способностей в столовой».',
+  ['Какой пункт регламента вы точно не знаете?','Как выкручиваться?','Что подсказывает сосед по очереди?']],
+ ['Новенький','Первый день у нового призывника.','SCENARIO',['mac','dorm'],
+  'К группе прикрепили только что призванного новичка. Он задаёт по сто вопросов в минуту, всё записывает в блокнот и почему-то уверен, что вы здесь главный. Сопровождать его весь день — ваше «маленькое поручение».',
+  ['Что новичок спросит первым делом?','Рассказать правду о Центре или пощадить?','Чем закончится его первый обед в столовой?']],
+ ['Голуби на стрельбище','Птицы заняли мишени.','SCENARIO',['mac','ruin'],
+  'Стрельбище закрыто для практики способностей: на мишенях сидят голуби. Много голубей. Они не улетают ни от хлопков, ни от криков, ни от строгого взгляда инструктора. Занятие по графику уже идёт.',
+  ['Как прогнать голубей, никого не задев?','Кто тайком их подкармливает?','Засчитают ли занятие?']],
+ ['Медитация на контроль','Тишина, дыхание и чей-то храп.','SCENARIO',['mac','watatsumi'],
+  'Занятие по контролю энергии: сорок минут тишины, глаза закрыты, дыхание ровное. На десятой минуте кто-то начинает тихо храпеть. На пятнадцатой — громко. Инструктор, кажется, тоже уснул.',
+  ['Смеяться запрещено, но как удержаться?','Разбудить храпуна или дать досмотреть сон?','Кто первым откроет глаза?']],
+ ['Фото для стенда','Групповой снимок, на котором кто-то всегда моргает.','TASK',['mac','sbr'],
+  'Для информационного стенда нужно общее фото группы — сентинелов и гидов вместе. Фотограф делает уже сороковой кадр: на каждом кто-то моргнул, отвернулся или его способность «случайно» дала блик.',
+  ['Кто портит каждый кадр?','Как всех расставить?','Какой снимок в итоге повесят на стенд?']],
+ ['Забытый рюкзак','После тренировки остался чужой рюкзак с запиской.','SCENARIO',['mac'],
+  'После тренировки в раздевалке остался спортивный рюкзак без бирки. Сверху приколота записка: «Если найдёшь — не открывай. Просто верни». Кому вернуть, не сказано.',
+  ['Искать владельца или ждать, пока вернётся?','Хватит ли выдержки не заглянуть внутрь?','Кто первым придумает теорию?']],
+ ['Пробный гайдинг в паре','Учебная сессия с незнакомым партнёром.','TASK',['sbr','mac'],
+  'Учебное занятие: сентинелы и гиды отрабатывают короткий гайдинг в случайных парах. Вам достался партнёр, которого вы видите впервые. Совместимость по бумагам средняя, а неловкость — максимальная.',
+  ['С чего начать разговор?','Как чувствуется чужая энергия?','Захочется ли повторить?']],
+ ['Полоса с сюрпризом','На полосе препятствий новый элемент.','SCENARIO',['mac'],
+  'На полосе препятствий появился новый элемент — натянутая сетка, через которую нужно проползти. Первый же курсант запутался в ней так, что выбраться сам не может, а за ним уже очередь. Инструктор считает это «полезным опытом».',
+  ['Распутывать или резать?','Кто полезет следующим?','Что инструктор напишет в отчёте?']]
+],
+INCD:[
+ ['Тревога в душевых','Пожарная тревога в самое неподходящее время.','INCIDENT',['dorm','mac'],
+  'В общежитии сработала пожарная тревога. Эвакуация обязательна. Половина жильцов выбегает на улицу в полотенцах, с мокрыми волосами и в одном тапке. На улице минус. Пожара, кажется, нет.',
+  ['В чём вы успели выбежать?','С кем делите плед, который кто-то вынес?','Кто признается, что подгорел тост?']],
+ ['Свет погас','Отключение электричества в корпусе.','INCIDENT',['sbr','goethe'],
+  'Во всём корпусе отключилось электричество. Включилось красное аварийное освещение, лифты стоят, кофемашины молчат. Связь работает с перебоями. По расписанию — час до восстановления.',
+  ['Чем заняться в красном полумраке?','Кто застрял в лифте и с кем?','Кто рассказывает страшилки?']],
+ ['Торт на ваше имя','Курьер принёс торт, которого вы не заказывали.','INCIDENT',['sbr','dorm','biz'],
+  'На пост привезли огромный трёхъярусный торт. На коробке ваше имя и надпись «С праздником!». Вы ничего не заказывали, праздника у вас нет, курьер уже уехал. Торт выглядит очень вкусным.',
+  ['Искать отправителя или резать торт?','С кем вы поделитесь?','Не розыгрыш ли это?']],
+ ['Застряли в лифте','Лифт остановился между этажами.','INCIDENT',['sbr','goethe','biz'],
+  'Лифт остановился между этажами. Внутри вы и ещё кто-то — коллега, начальство или совершенно незнакомый человек. Диспетчер обещает «минут пятнадцать». Прошло уже двадцать.',
+  ['Кто с вами в лифте?','О чём говорить, когда деваться некуда?','Как вы выйдете — по-тихому или эффектно?']],
+ ['Капает с потолка','Протечка прямо над рабочим местом.','INCIDENT',['sbr','acs'],
+  'С потолка капает. Ровно на клавиатуру. Этажом выше — тренировочный зал сентинелов с атрибутом природы, и оттуда доносится подозрительный плеск. Ведро уже полное.',
+  ['Подняться наверх разбираться?','Как спасти документы и технику?','Кто виноват и признается ли?']],
+ ['Ложки летают','Чей-то смех вызвал лёгкий выброс способности.','INCIDENT',['sbr','mac'],
+  'В столовой кто-то из сентинелов слишком сильно рассмеялся, и способность сработала сама: по залу медленно летают ложки, салфетки и чей-то компот. Опасности нет, но ложки не собираются падать.',
+  ['Кто ловит ложки, а кто снимает видео?','Нужен ли тут гид или просто пережидать?','Над чем так смеялись?']],
+ ['Пропуск говорит «нет»','Система уверена, что вы уже внутри.','INCIDENT',['tatara','sbr'],
+  'Турникет не пускает: по системе вы уже прошли внутрь сорок минут назад и ещё не выходили. Дежурный пожимает плечами, очередь сзади растёт.',
+  ['Как доказать, что вы — это вы?','Кто за вас поручится?','Если вы уже внутри, то кто там ходит?']],
+ ['Учебная тревога','Сирена Врат посреди обеда.','INCIDENT',['sbr','mac','inacity'],
+  'Посреди обеда воет сирена: учебная тревога прорыва Врат. Все должны занять позиции по расписанию. У вас в руках поднос с горячим супом, а до позиции четыре этажа.',
+  ['Что делать с супом?','С кем вы оказываетесь на позиции?','Как пройдёт разбор после учений?']],
+ ['Автомат с батончиком','Застрявший снек и всеобщее упорство.','SCENARIO',['sbr','bim'],
+  'Автомат со снеками проглотил деньги и зажал батончик на самом краю. Вокруг уже собрались трое: каждый уверен, что знает правильный способ его вытрясти. Кто-то предлагает применить способность.',
+  ['Использовать силу или аккуратно?','Кому достанется батончик?','Что скажет завхоз?']],
+ ['Голубь в кабинете','В открытое окно залетела птица.','INCIDENT',['sbr','vasari'],
+  'В открытое окно кабинета влетел голубь и устроился на шкафу с документами. Уходить не собирается. Через полчаса в этом кабинете важная встреча.',
+  ['Как выгнать птицу без потерь?','Кто боится голубей?','Узнает ли о голубе гость на встрече?']],
+ ['Перепутанные чемоданы','После поездки дома оказался чужой чемодан.','INCIDENT',['ritou','romarine','ormos'],
+  'Вернувшись из командировки, вы открываете чемодан и понимаете, что он не ваш. Внутри аккуратно сложенная форма другого подразделения, книга с закладкой и записка «не забудь покормить рыбок».',
+  ['Как найти владельца?','Кто сейчас разбирает ваш чемодан и что там увидит?','Что будет с рыбками?']],
+ ['Ошибка в рассылке','Личное сообщение ушло во весь отдел.','INCIDENT',['sbr','biz'],
+  'Кто-то случайно отправил во внутреннюю рассылку всего отдела личное сообщение, адресованное одному человеку. Ничего страшного, но очень неловко. Теперь все делают вид, что не читали.',
+  ['Кто отправитель и что было в сообщении?','Как вести себя при встрече в коридоре?','Найдётся ли тот, кто ответит «всем»?']]
+],
+MEDC:[
+ ['Плановая прививка','Укол, которого кто-то боится больше Врат.','SCENARIO',['bim','sbr'],
+  'Плановая вакцинация для всего подразделения. Очередь в процедурный кабинет. Один из сентинелов, который спокойно выходит против субъектов, бледнеет при виде шприца и уверяет, что ему «срочно нужно в другое место».',
+  ['Кто его уговаривает и как?','Держать за руку — это поддержка или позор?','Что будет после укола?']],
+ ['Травма от мыла','Боевой сентинел поскользнулся в душе.','SCENARIO',['bim'],
+  'Сентинел попал в больницу с ушибом. Не в бою — поскользнулся на мыле в душевой. Медкарта честно говорит «бытовая травма», но коллеги уже придумали десяток героических версий.',
+  ['Какую версию он рассказывает посетителям?','Кто пришёл навестить первым?','Что принесли в подарок?']],
+ ['Номерок 47','Очередь в регистратуру не двигается.','SCENARIO',['bim'],
+  'В регистратуре «Бимарстана» вам выдали номерок 47. На табло — 12. Телефон садится, журналы в холле прошлогодние, а сосед по ряду явно хочет поговорить.',
+  ['Кто ваш сосед по очереди?','Как убить время?','Получится ли пройти «по-знакомству»?']],
+ ['Ночь под наблюдением','Вас оставили в палате до утра.','SCENARIO',['bim','watatsumi'],
+  'После осмотра вас оставили на ночь под наблюдением — «на всякий случай». В палате есть сосед. Он то ли не может уснуть, то ли не хочет, и ему очень скучно.',
+  ['О чём говорят в больничной палате ночью?','Тайком сходить к автомату с едой?','Кого вы позовёте завтра забрать вас?']],
+ ['Восстановительный рацион','Медотдел запретил сладкое.','TASK',['bim','sbr'],
+  'После медосмотра вам назначили «восстановительный рацион»: никакого сахара, кофе и жареного две недели. Лист с назначением уже передан в столовую. А сегодня у коллеги день рождения с тортом.',
+  ['Соблюдать диету или найти лазейку?','Кто станет вашим союзником?','Как вести себя на празднике?']],
+ ['Строгий постельный','Выходить нельзя, а планы есть.','SCENARIO',['bim','watatsumi'],
+  'Врач запретил покидать палату до утра. У вас на вечер были планы: встреча, концерт или просто важный разговор. Окно на первом этаже. Дежурная медсестра очень внимательная.',
+  ['Сбежать, перенести или пригласить всех сюда?','Кто помогает вам в этой авантюре?','Чем всё кончится?']],
+ ['Кот и аллергия','В кафе с котиками у кого-то аллергия.','SCENARIO',['cat'],
+  'Вы пришли в кафе «Кошачий хвост» отдохнуть. Через пять минут у вашего спутника начинают слезиться глаза и чесаться нос. Он упрямо говорит, что всё в порядке, а на коленях у него уже спит самый толстый кот заведения.',
+  ['Уйти или «ещё пять минут»?','Кто подвинет кота?','Как продолжить вечер?']],
+ ['Капельница на двоих','После перегрузки — два часа под капельницей.','SCENARIO',['bim','sbr'],
+  'После вчерашнего перенапряжения сентинелу прописали капельницу. Это два часа неподвижности. Рядом — гид, который «просто зашёл проверить». Уходить он не спешит.',
+  ['О чём говорить два часа?','Признаться, что было тяжело, или отшутиться?','Что принесёт гид в следующий раз?']],
+ ['Стажёр','Практикант путает термины.','SCENARIO',['bim'],
+  'Вас осматривает стажёр. Он очень старается, но путает «синхронизацию» с «синусом», дважды уронил стетоскоп и спрашивает у вас, где в больнице кабинет рентгена.',
+  ['Помочь ему или наблюдать?','Стоит ли позвать старшего врача?','Чему он вас неожиданно научит?']],
+ ['Загадочное желе','Больничный ужин неизвестного цвета.','SCENARIO',['bim','watatsumi'],
+  'На ужин в палату принесли желе. Цвет определить сложно: что-то между зелёным и сиреневым. Вкус, по слухам, «как у дыни, но грустной». Медсестра настаивает, что его надо съесть.',
+  ['Кто рискнёт первым?','На что выменять желе?','Чем закончится дегустация?']],
+ ['Путёвка без Wi-Fi','Неделя в санатории, где нет связи.','TASK',['watatsumi','sango'],
+  'Вас направили на неделю в санаторий Ватацуми: «отдых и восстановление». Связи нет, Wi-Fi нет, телевизор показывает один канал про рыбалку. Соседи по корпусу — сплошь пожилые ветераны, которые очень любят настольные игры.',
+  ['Как прожить первый день?','С кем вы подружитесь?','Что увезёте отсюда?']],
+ ['Сонный гайдинг','Плановая сессия, на которой оба засыпают.','SCENARIO',['sbr','bim'],
+  'Плановая сессия гайдинга после тяжёлой недели. Кабинет тёплый, свет приглушён, кресла слишком удобные. Через десять минут и сентинел, и гид отчаянно борются со сном.',
+  ['Кто уснёт первым?','Засчитают ли сессию, если оба проспали?','Кто постучит в дверь в самый неловкий момент?']]
+],
+LIFE:[
+ ['Кофейный гейзер','Кофемашина сломалась прямо во время наливания.','INCIDENT',['sbr','biz','dorm'],
+  'Вы наливаете кофе в комнате отдыха, и в этот момент кофемашина что-то громко щёлкает и перестаёт останавливаться. Кофе переливается через край, растекается по столу и уже капает на пол. Кнопка «стоп» не работает. За спиной кто-то входит.',
+  ['Кто вошёл в самый неподходящий момент?','Спасать кофе, стол или себя?','Признаться завхозу или «она сама»?']],
+ ['Лишние билеты','С вами поделились билетами на концерт.','SCENARIO',['opera','feiyun'],
+  'Коллега не может пойти и отдаёт вам два билета на сегодняшний концерт. Хорошие места, начало через три часа. Проблема одна: второй билет нужно кому-то предложить.',
+  ['Кого вы позовёте и как?','Что надеть на концерт после рабочего дня?','Что случится в антракте?']],
+ ['Кот не даёт встать','В кафе на вас уснул кот.','SCENARIO',['cat'],
+  'В кафе «Кошачий хвост» на колени вам забрался кот и уснул. Глубоко и с мурчанием. Будить кота здесь не принято. А встреча, на которую вы собирались, начинается через двадцать минут.',
+  ['Остаться и опоздать или перенести встречу?','Кто за соседним столиком смеётся над вами?','Может, встречу провести прямо здесь?']],
+ ['Розовая стирка','Общая стирка окрасила всё в розовый.','INCIDENT',['dorm'],
+  'Кто-то запустил общую стирку с одним красным носком. Теперь половина формы этажа нежно-розовая. Включая вашу. Завтра построение.',
+  ['Кто виновник?','Отстирывать, перекрашивать или прийти в розовом?','Как отреагирует командование?']],
+ ['Скрипка за стеной','Сосед учится играть.','SCENARIO',['dorm'],
+  'Сосед по общежитию решил научиться играть на скрипке. Каждый вечер. Одна и та же мелодия, в которой он уверенно ошибается на третьем такте. Стены тонкие.',
+  ['Поговорить, терпеть или прийти с советами?','Кто ещё из соседей страдает?','А вдруг у него получится?']],
+ ['Коктейль от того столика','Бармен передаёт напиток «от того столика».','SCENARIO',['angel'],
+  'Вечер в «Доле ангелов». Бармен ставит перед вами коктейль: «От того столика». За тем столиком сидят трое, и каждый делает вид, что не при чём.',
+  ['Кто из троих на самом деле?','Подойти, кивнуть или отправить ответный?','Что за коктейль?']],
+ ['Один зонт на двоих','Внезапный ливень и один зонт.','SCENARIO',['feiyun','lespor','inacity'],
+  'Выходя из здания, вы попадаете под внезапный ливень. Зонт есть только у вас — или только у человека, который стоит рядом. Идти, судя по всему, в одну сторону.',
+  ['Кто предложит разделить зонт?','О чём говорят, когда тесно и мокро?','Куда вы зайдёте переждать дождь?']],
+ ['Гигантская рыба','На ярмарке выиграли огромную плюшевую рыбу.','SCENARIO',['feiyun'],
+  'На ярмарке на площади Фэйюнь вы случайно выиграли в лотерею плюшевую рыбу размером с человека. Её нельзя сложить и почти невозможно унести. До общежития ехать на автобусе.',
+  ['Как дотащить рыбу?','Кому её подарить?','Какое у рыбы будет имя?']],
+ ['Не тот заказ','Доставка привезла чужую еду.','SCENARIO',['dorm','biz'],
+  'Вы заказали ужин. Привезли совсем другое: огромный набор еды, явно на компанию. Курьер настаивает, что адрес верный. Оплачено. Возвращать некуда.',
+  ['Кого позвать на внезапный ужин?','А где тот, чей это был заказ?','Что окажется самым странным блюдом?']],
+ ['Ключи от комнаты','Дверь захлопнулась, ключи внутри.','INCIDENT',['dorm','goethe'],
+  'Дверь захлопнулась. Ключи внутри, телефон тоже. Комендант уехал до утра. Вы стоите в коридоре в домашней одежде.',
+  ['К кому постучаться?','Лезть через окно или ждать?','Где вы проведёте эту ночь?']],
+ ['Забытый день рождения','Все забыли. Или сделали вид.','SCENARIO',['sbr','mac','dorm'],
+  'Сегодня день рождения у одного из вас. С утра никто не поздравил. Даже гид. Даже начальник, который обычно поздравляет всех открыткой. Подозрительно тихо.',
+  ['Действительно забыли или готовят сюрприз?','Как держится именинник?','Кто проговорится первым?']],
+ ['Пикник с утками','Пикник, на который пришли не только вы.','SCENARIO',['reed','dawn'],
+  'Пикник в парке «Тростниковые острова». Плед, корзинка, хорошая погода. Через пять минут подходят утки. Через десять — их уже двадцать, и они очень настойчивы.',
+  ['Делиться или отбиваться?','Кто первым убегает от утки?','Как спасти бутерброды?']],
+ ['Внеплановый выходной','Свободный день, к которому никто не готов.','SCENARIO',['feiyun','wangshu','lespor'],
+  'Неожиданно объявили выходной: проверка в корпусе. Планов нет ни у кого. Вы встречаетесь с кем-то у ворот, и оба не знаете, куда себя деть.',
+  ['Куда пойти без плана?','Провести день вместе или разойтись?','Что окажется самым неожиданным за день?']],
+ ['Генеральная уборка','Комендант объявил проверку комнат.','TASK',['dorm'],
+  'Комендант объявил проверку комнат через два часа. У вас в комнате — творческий беспорядок за последние три недели, гора формы и неопознанная кружка с чем-то живым.',
+  ['Звать помощь или героически одному?','Куда спрятать то, что не убирается?','Что найдётся под кроватью?']]
+],
+FLD:[
+ ['Джип заглох','Машина встала посреди дороги.','INCIDENT',['tiger','qingce','chinju'],
+  'Возвращаясь с плановых замеров, служебный джип заглох посреди горной дороги. Связь — одна полоска. Ближайшая деревня в семи километрах. Солнце садится.',
+  ['Чинить, идти пешком или ждать помощи?','Кто умеет обращаться с мотором?','Как вы скоротаете время?']],
+ ['Один спальник','Ночёвка в поле, и что-то забыли.','SCENARIO',['tiger','chinju','ruin'],
+  'Ночёвка в поле. Палатку поставили, костёр развели, а потом выяснилось, что второй спальник остался на базе. Ночью обещают похолодание.',
+  ['Как делить тепло?','Кто будет дежурить у костра?','О чём говорят ночью в палатке?']],
+ ['Лисы украли паёк','Местная фауна оказалась наглой.','INCIDENT',['chinju'],
+  'Во время патрулирования леса Тиндзю вы оставили рюкзак на минуту. Минуты хватило: лисы утащили весь сухой паёк. До конца маршрута четыре часа.',
+  ['Догонять лис?','Чем питаться в лесу?','Кто виноват, что оставил рюкзак?']],
+ ['Фото с военными','Туристы хотят сфотографироваться.','SCENARIO',['tiger','wangshu'],
+  'На маршруте горы Тигра к группе подходят туристы и просят сфотографироваться «с настоящими военными». Потом ещё и ещё. Кто-то просит показать способность «чуть-чуть».',
+  ['Отказать вежливо или позировать?','Кто из группы наслаждается вниманием?','Что окажется в интернете вечером?']],
+ ['Чай в деревне','Бабушка зовёт на чай и не отпускает.','SCENARIO',['qingce','sango'],
+  'В деревне вы делаете плановые замеры. Местная бабушка приглашает «на минутку» на чай. Через час на столе пирожки, варенье и альбом с фотографиями всех внуков. Замеры не закончены.',
+  ['Как уйти, не обидев?','Что бабушка расскажет о местных странностях?','Чем вас нагрузят в дорогу?']],
+ ['Ящик «Не открывать»','На досмотре груза один ящик пищит.','INCIDENT',['ormos','romarine','ritou'],
+  'Плановый досмотр в порту. Среди коробок — ящик с надписью «НЕ ОТКРЫВАТЬ» на трёх языках. Ящик тихо пищит. По документам в нём «игрушки, 12 шт.».',
+  ['Открыть по процедуре или вызвать кого-то?','Что вы ожидаете там увидеть?','Кто первым отойдёт подальше?']],
+ ['Котёнок в руинах','В закрытой зоне нашли котёнка.','SCENARIO',['ruin'],
+  'Во время обхода Разрушенного города из-под завала раздаётся писк. Котёнок. Грязный, голодный и очень решительный. Выносить живность из зоны регламентом не предусмотрено.',
+  ['Оставить или спрятать за пазухой?','Как объяснить это на КПП?','Кто станет новым хозяином?']],
+ ['Рассвет ради замера','Подъём в четыре утра ради одного измерения.','TASK',['tiger','dawn','reed'],
+  'Замер фона нужно сделать ровно на рассвете. Подъём в четыре, подъём в гору, термос с чаем. Сам замер занимает тридцать секунд. А рассвет оказывается невероятно красивым.',
+  ['С кем вы встречаете рассвет?','Остаться посмотреть или сразу назад?','Что вы скажете друг другу на вершине?']],
+ ['Устаревшая карта','Мост на карте давно снесён.','SCENARIO',['qingce','chinju','tiger'],
+  'По служебной карте маршрут идёт через мост. Мост снесли лет пять назад. Река не глубокая, но и не мелкая. Обход — три часа.',
+  ['Вброд или в обход?','Кто отвечал за обновление карт?','Как вы будете выглядеть на базе?']],
+ ['Болтливый учёный','Сопровождение исследователя, который не замолкает.','TASK',['ruin','tiger','fleuve'],
+  'Вам поручено сопровождать исследователя на полевых работах. Он очень увлечённый: собирает каждый камень, рассказывает историю каждой трещины и не замолкает уже третий час.',
+  ['Терпеть, слушать или поддержать разговор?','Что интересного он всё-таки расскажет?','Сколько камней придётся нести вам?']],
+ ['Рация ловит радио','Вместо штаба — музыкальная станция.','INCIDENT',['chinju','tiger','ruin'],
+  'Полевая рация вдруг начинает ловить местное радио. Вместо сводок штаба — песни о любви и прогноз погоды. Переключиться обратно не получается.',
+  ['Чинить или слушать дальше?','Кто подпевает?','Как связаться со штабом?']],
+ ['Ночь в подземке','Обход тоннелей Флев Сандра затянулся.','SCENARIO',['fleuve'],
+  'Плановый обход подземных тоннелей Флев Сандра. Последний поезд ушёл, наверх пустят только утром. Тоннели тихие, местные жители спят, а у вас термос и колода карт.',
+  ['Чем занять ночь?','Кого вы встретите в тоннелях?','Кто заснёт первым?']]
+]
+};
+
+const TWIST=['Начинается дождь — или снег, если вы под крышей, то из вентиляции.','В самый неподходящий момент мимо проходит начальство.','У вас садится телефон.','Рядом оказывается человек, которого вы с утра старательно избегали.','Кто-то всё это снимает на видео.','Все внезапно очень голодны.','По громкой связи объявляют ваше имя и просят «срочно подойти». Куда — непонятно.','Вы забыли пропуск.','Появляется кот. Он явно чего-то хочет.','Пропадает связь.','Кто-то громко говорит: «Я же говорил».','Ломается какая-нибудь мелочь: молния, каблук, ручка двери.','Приходит сообщение от гида: «ты где?»','В пальцах начинается лёгкое покалывание энергии. Ничего серьёзного. Наверное.','Кто-то упорно путает ваше имя.','Посторонний человек решает помочь. Очень активно.','Начинается чей-то день рождения — с тортом и песней.','Вам срочно нужно в туалет.','Кто-то роняет что-то очень громкое.','Вы понимаете, что надели вещи наизнанку.','Вас по ошибке принимают за кого-то важного.'];
+const DETAIL=['Погода: мокрый снег и ветер, у всех красные носы.','В столовой сегодня только тыквенный суп. Во всех вариантах.','Весь Центр обсуждает новую стрижку начальника отдела.','По громкой связи весь день играет одна и та же мелодия.','Сегодня проверка огнетушителей: по коридорам ходит очень серьёзный человек с планшетом.','В половине корпуса не работает Wi-Fi.','На доске объявлений висит загадочная записка: «Не трогайте рыбу».','Кто-то принёс в офис домашнее печенье и не подписался.','Сегодня пятница. Или очень похоже на пятницу.','В коридоре стоит новый фикус, и все с ним здороваются.','Пахнет свежей краской: где-то что-то красят без предупреждения.','По Центру ходит слух о внезапной проверке из штаба.','У всех почему-то хорошее настроение. Подозрительно.','Лифт снова говорит не тем голосом.','Кот завхоза спит на самом нужном стуле.','С утра шёл первый снег, и все немного дети.','В столовой акция: «два компота по цене одного».','Кто-то оставил на подоконнике кассетный плеер с подписью «послушай меня».','В новостях обсуждают редкое северное сияние над архипелагом.','Сегодня ровно год с какого-то события, но никто не помнит какого.'];
+
+/* ===== детерминированный выбор на день ===== */
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function shuffled(arr,seed){const r=rng(seed),a=arr.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const dateStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const dayNo=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+
+const today=CATS.map((c,ci)=>{
+  const pool=P[c.k],n=pool.length,cyc=Math.floor(dayNo/n),order=shuffled(pool,hash(c.k+':'+cyc)),idx=order[dayNo%n];
+  const [t,s,f,locs,sit,q]=pool[idx];const r=rng(hash(dateStr+c.k));
+  const loc=LOC[locs[Math.floor(r()*locs.length)]];
+  return{cat:c,id:`DP-${c.k}-${pad(idx+1)}`,t,s,f,loc,sit,q,twist:TWIST[Math.floor(r()*TWIST.length)],det:DETAIL[Math.floor(r()*DETAIL.length)]};
+});
+
+/* ===== состояние ===== */
+let seen={};try{const o=JSON.parse(localStorage.getItem('dp-seen')||'{}');if(o.d===dateStr)seen=o.ids||{}}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem('dp-seen',JSON.stringify({d:dateStr,ids:seen}))}catch(e){}};
+let fCat=-1,fFmt='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('fileDate').textContent='FILE / '+dateStr;
+
+/* ===== отрисовка ===== */
+function renderTiles(){
+  $('tiles').innerHTML=[{k:'ALL',n:'ВСЕ',ico:ALL_ICO,i:-1}].concat(CATS.map((c,i)=>({...c,i}))).map(c=>
+    `<button class="tile" type="button" aria-pressed="${fCat===c.i}" data-k="${c.i}"><svg viewBox="0 0 34 34" aria-hidden="true">${c.ico}</svg><div class="cap"><span>${c.n}</span><span>${c.k}</span></div></button>`).join('');
+}
+function renderChips(){
+  $('chips').innerHTML='<span>ФОРМАТ:</span>'+[['','ВСЕ'],['TASK','TASK'],['SCENARIO','SCENARIO'],['INCIDENT','INCIDENT']].map(([v,l])=>
+    `<button class="chip" type="button" aria-pressed="${fFmt===v}" data-t="${v}">${l}</button>`).join('');
+}
+function renderList(){
+  const items=today.filter((d,i)=>(fCat<0||fCat===i)&&(!fFmt||d.f===fFmt));
+  $('list').innerHTML=items.length?items.map(d=>`<button class="block dcard" type="button" data-t="${d.f}" data-id="${d.id}">
+    <div class="top"><span class="id">${d.id}</span><span class="ty" data-t="${d.f}">${d.f}</span><span>${d.cat.n}</span><span class="seen${seen[d.id]?' on':''}">${seen[d.id]?'● ОТКРЫТО':'○ НОВОЕ'}</span></div>
+    <h3>${esc(d.t)}</h3><p>${esc(d.s)}</p>
+    <div class="meta"><span>РЕГИОН: <b>${esc(d.loc[0])}</b></span><span>ЛОКАЦИЯ: <b>${esc(d.loc[1])}</b></span></div>
+    <span class="go">ОТКРЫТЬ ДОСЬЕ →</span></button>`).join('')
+    :'<div class="empty">В этой категории сегодня нет вводных такого формата. Попробуйте другой фильтр.</div>';
+}
+
+/* ===== досье ===== */
+let lastFocus=null,openD=null;
+function openDossier(id){
+  const d=today.find(x=>x.id===id);if(!d)return;openD=d;lastFocus=document.activeElement;
+  seen[id]=1;saveSeen();renderList();
+  $('dlg').dataset.t=d.f;
+  $('dlg').innerHTML=`<button class="x" id="x" type="button" aria-label="Закрыть">✕</button>
+    <div class="top"><span class="id">${d.id}</span><span class="ty" data-t="${d.f}">${d.f}</span><span>${d.cat.n}</span><span>${dateStr}</span></div>
+    <h2 id="dt">${esc(d.t)}</h2>
+    <div class="grid3"><div><small>РЕГИОН</small>${esc(d.loc[0])}</div><div><small>ЛОКАЦИЯ</small>${esc(d.loc[1])}</div><div><small>ФОРМАТ</small>${FMT[d.f]}</div></div>
+    <div class="block"><div class="label"><span>Ситуация</span><em>01</em></div><p>${esc(d.sit)}</p></div>
+    <div class="block warn"><div class="label"><span>Куда это может повернуть</span><em>02</em></div><ul>${d.q.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div>
+    <details><summary>+ Необязательная помеха дня</summary><p>${esc(d.twist)}</p></details>
+    <details><summary>+ Деталь дня в Центре</summary><p>${esc(d.det)}</p></details>
+    <div class="acts"><button class="act" type="button" id="copy">Скопировать вводную</button></div>
+    <div class="note">Это не квест: здесь нет цели, условия победы и правильного исхода. Вводная — только повод начать сцену. Вопросы выше — просто подсказки, их можно игнорировать. Отыгрывайте в паре, компанией или в одиночку, сколько захочется. Привязки к глобальному сюжету нет.</div>`;
+  $('ov').classList.add('on');document.body.style.overflow='hidden';$('x').focus();
+}
+function closeDossier(){$('ov').classList.remove('on');document.body.style.overflow='';openD=null;if(lastFocus&&lastFocus.focus){const el=document.querySelector(`.dcard[data-id="${lastFocus.dataset&&lastFocus.dataset.id}"]`);(el||lastFocus).focus()}}
+function copyText(d){return `[${d.id} · ${d.f}] ${d.t}\nРегион: ${d.loc[0]} · Локация: ${d.loc[1]}\n\n${d.sit}\n\n${d.q.map(q=>'— '+q).join('\n')}\n\nПомеха (по желанию): ${d.twist}\nДеталь дня: ${d.det}`}
+
+/* ===== события ===== */
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;fCat=+b.dataset.k;renderTiles();renderList()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;fFmt=b.dataset.t;renderChips();renderList()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.dcard');if(b)openDossier(b.dataset.id)});
+$('ov').addEventListener('click',e=>{if(e.target===$('ov')||e.target.closest('#x'))closeDossier();
+  const c=e.target.closest('#copy');if(c&&openD){const t=copyText(openD);const done=()=>{c.textContent='Скопировано ✓';setTimeout(()=>{c.textContent='Скопировать вводную'},1600)};
+    try{navigator.clipboard.writeText(t).then(done,()=>{c.textContent='Не удалось скопировать'})}catch(err){c.textContent='Не удалось скопировать'}}});
+document.addEventListener('keydown',e=>{if(!$('ov').classList.contains('on'))return;
+  if(e.key==='Escape')closeDossier();
+  if(e.key==='Tab'){const f=[...$('dlg').querySelectorAll('button,summary')];const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+
+/* ===== таймер до полуночи ===== */
+function tick(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((m-n)/1000));
+  $('clock').textContent=`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;
+  const ds=`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`;if(ds!==dateStr)location.reload()}
+tick();setInterval(tick,1000);
+
+renderTiles();renderChips();renderList();
+}
+</script>
+</body>
+</html>
